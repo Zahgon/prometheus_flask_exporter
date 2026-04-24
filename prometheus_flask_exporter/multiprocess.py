@@ -17,16 +17,7 @@ def _check_multiproc_env_var():
     :raises ValueError: if the environment variable is not set
         or if it does not point to a directory
     """
-
-    if 'PROMETHEUS_MULTIPROC_DIR' in os.environ:
-        if os.path.isdir(os.environ['PROMETHEUS_MULTIPROC_DIR']):
-            return
-    elif 'prometheus_multiproc_dir' in os.environ:
-        if os.path.isdir(os.environ['prometheus_multiproc_dir']):
-            return
-
-    raise ValueError('one of env PROMETHEUS_MULTIPROC_DIR or env prometheus_multiproc_dir ' +
-        'must be set and be a directory')
+    pass
 
 
 class MultiprocessPrometheusMetrics(PrometheusMetrics):
@@ -74,9 +65,7 @@ class MultiprocessPrometheusMetrics(PrometheusMetrics):
         :param endpoint: **ignored**, the HTTP server will respond on any path
         :param ssl: **ignored**, the server will not support SSL/HTTPS
         """
-
-        if self.should_start_http_server():
-            pc_start_http_server(port, host, registry=self.registry)
+        pass
 
     @abstractmethod
     def should_start_http_server(self):
@@ -115,16 +104,11 @@ class MultiprocessInternalPrometheusMetrics(MultiprocessPrometheusMetrics):
             self.path = path
 
     def should_start_http_server(self):
-        return False
+        pass
 
     @classmethod
     def start_http_server_when_ready(cls, port, host='0.0.0.0'):
-        import warnings
-        warnings.warn(
-            'The `MultiprocessInternalPrometheusMetrics` class is expected to expose the metrics endpoint '
-            'on the same Flask application, so the `start_http_server_when_ready` should not be called.',
-            UserWarning
-        )
+        pass
 
 
 class UWsgiPrometheusMetrics(MultiprocessPrometheusMetrics):
@@ -135,8 +119,7 @@ class UWsgiPrometheusMetrics(MultiprocessPrometheusMetrics):
     """
 
     def should_start_http_server(self):
-        import uwsgi
-        return os.getpid() == uwsgi.masterpid()
+        pass
 
 
 class GunicornPrometheusMetrics(MultiprocessPrometheusMetrics):
@@ -160,7 +143,7 @@ class GunicornPrometheusMetrics(MultiprocessPrometheusMetrics):
     """
 
     def should_start_http_server(self):
-        return True
+        pass
 
     @classmethod
     def start_http_server_when_ready(cls, port, host='0.0.0.0'):
@@ -176,10 +159,7 @@ class GunicornPrometheusMetrics(MultiprocessPrometheusMetrics):
         :param port: the HTTP port to expose the metrics endpoint on
         :param host: the HTTP host to listen on (default: `0.0.0.0`)
         """
-
-        _check_multiproc_env_var()
-
-        GunicornPrometheusMetrics().start_http_server(port, host)
+        pass
 
     @classmethod
     def mark_process_dead_on_child_exit(cls, pid):
@@ -193,8 +173,7 @@ class GunicornPrometheusMetrics(MultiprocessPrometheusMetrics):
 
         :param pid: the worker pid that has exited
         """
-
-        pc_mark_process_dead(pid)
+        pass
 
 
 class GunicornInternalPrometheusMetrics(GunicornPrometheusMetrics):
@@ -228,14 +207,8 @@ class GunicornInternalPrometheusMetrics(GunicornPrometheusMetrics):
             self.path = path
 
     def should_start_http_server(self):
-        return False
+        pass
 
     @classmethod
     def start_http_server_when_ready(cls, port, host='0.0.0.0'):
-        import warnings
-        warnings.warn(
-            'The `GunicornInternalPrometheusMetrics` class is expected to expose the metrics endpoint '
-            'on the same Flask application, so the `start_http_server_when_ready` should not be called. '
-            'Maybe you are looking for the `GunicornPrometheusMetrics` class?',
-            UserWarning
-        )
+        pass
